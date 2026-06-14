@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Guatemala - Las líneas de su mano</title>
+    
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Iconos Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        historic: {
+                            bg: '#F9F6F0',
+                            card: '#FFFFFF',
+                            text: '#2D3748',
+                            accent: '#C53030', // Rojo profundo similar a los bordes de la revista
+                            accentHover: '#9B2C2C',
+                            border: '#E2E8F0',
+                            success: '#38A169',
+                            error: '#E53E3E'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'bounce-slight': 'bounceSlight 0.2s ease-in-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        bounceSlight: {
+                            '0%, 100%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(0.98)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F9F6F0;
+            background-image: radial-gradient(#E2E8F0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-color: #C53030;
+        }
+        
+        .option-btn.selected {
+            background-color: #FEFCBF;
+            border-color: #D69E2E;
+        }
+        
+        .option-btn.correct {
+            background-color: #F0FFF4;
+            border-color: #38A169;
+            color: #22543D;
+        }
+        
+        .option-btn.incorrect {
+            background-color: #FFF5F5;
+            border-color: #E53E3E;
+            color: #742A2A;
+        }
+        
+        .hidden-view {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="text-historic-text antialiased min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor Principal -->
+    <main class="w-full max-w-3xl bg-historic-card rounded-2xl shadow-xl overflow-hidden border border-historic-border relative">
+        
+        <!-- Decoración superior -->
+        <div class="h-2 w-full bg-historic-accent"></div>
+
+        <div class="p-6 md:p-10">
+            
+            <!-- Pantalla de Inicio -->
+            <div id="start-screen" class="text-center animate-fade-in">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 text-historic-accent mb-6">
+                    <i class="ph ph-books text-3xl"></i>
+                </div>
+                <h1 class="font-serif text-3xl md:text-4xl font-bold mb-4 text-historic-text">Guatemala:<br>Las líneas de su mano</h1>
+                <h2 class="text-lg md:text-xl text-gray-600 mb-6">Por Luis Cardoza y Aragón</h2>
+                <p class="text-gray-500 mb-8 max-w-lg mx-auto leading-relaxed">
+                    Pon a prueba tus conocimientos sobre la dictadura ubiquista y los antecedentes de la Revolución de Octubre de 1944 basándote en la lectura de la revista Jaguar-Venado.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="startQuiz()" class="bg-historic-accent hover:bg-historic-accentHover text-white font-semibold py-3 px-8 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                        Comenzar Cuestionario <i class="ph ph-arrow-right font-bold"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pantalla del Cuestionario -->
+            <div id="quiz-screen" class="hidden-view animate-slide-up">
+                
+                <!-- Progreso -->
+                <div class="mb-8">
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-sm font-semibold text-gray-500 uppercase tracking-wider">Pregunta <span id="current-q-num">1</span> de <span id="total-q-num">10</span></span>
+                        <span class="text-sm font-bold text-historic-accent">Puntaje: <span id="score-display">0</span></span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="progress-bar" class="bg-historic-accent h-2.5 rounded-full transition-all duration-500 ease-out" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Pregunta -->
+                <div class="mb-8 min-h-[80px]">
+                    <h3 id="question-text" class="text-xl md:text-2xl font-semibold leading-tight text-historic-text font-serif">
+                        <!-- Texto de la pregunta -->
+                    </h3>
+                </div>
+
+                <!-- Opciones -->
+                <div id="options-container" class="space-y-3 mb-8">
+                    <!-- Botones generados dinámicamente -->
+                </div>
+
+                <!-- Controles -->
+                <div class="flex justify-between items-center border-t border-gray-100 pt-6">
+                    <button onclick="showHelp()" class="text-gray-400 hover:text-historic-accent transition flex items-center gap-1 text-sm font-medium">
+                        <i class="ph ph-info"></i> Ayuda
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" disabled class="bg-historic-accent text-white font-semibold py-2.5 px-6 rounded-lg shadow disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2">
+                        Siguiente <i class="ph ph-caret-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pantalla de Resultados -->
+            <div id="results-screen" class="hidden-view text-center animate-fade-in">
+                <div id="result-icon" class="inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 text-4xl shadow-inner">
+                    <!-- Icono dinámico -->
+                </div>
+                <h2 class="font-serif text-3xl font-bold mb-2">Resultados Finales</h2>
+                <p id="result-message" class="text-xl text-gray-600 mb-6">¡Has completado el cuestionario!</p>
+                
+                <div class="bg-gray-50 rounded-xl p-6 mb-8 inline-block shadow-inner border border-gray-100">
+                    <div class="text-5xl font-bold text-historic-accent mb-2">
+                        <span id="final-score">0</span><span class="text-2xl text-gray-400">/10</span>
+                    </div>
+                    <p class="text-sm text-gray-500 uppercase tracking-wide font-semibold">Respuestas Correctas</p>
+                </div>
+
+                <div>
+                    <button onclick="resetQuiz()" class="bg-historic-text hover:bg-gray-800 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1 flex items-center justify-center gap-2 mx-auto">
+                        <i class="ph ph-arrows-clockwise"></i> Volver a intentar
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Modal Personalizado (Reemplazo de alert) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden-view bg-black bg-opacity-50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4 transform scale-95 transition-transform duration-300" id="modal-content">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="modal-title" class="text-lg font-bold text-gray-900 font-serif">Mensaje</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <p id="modal-body" class="text-gray-600 mb-6"></p>
+            <button onclick="closeModal()" class="w-full bg-historic-accent hover:bg-historic-accentHover text-white font-semibold py-2 rounded-lg transition">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Datos del cuestionario
+        const quizData = [
+            {
+                question: "¿A quién compara Luis Cardoza y Aragón con Jorge Ubico como espécimen de la fauna dictatorial?",
+                options: [
+                    "A Justo Rufino Barrios",
+                    "A Manuel Estrada Cabrera",
+                    "A Federico Ponce Vaides",
+                    "A Maximiliano Hernández Martínez"
+                ],
+                correct: 1,
+                explanation: "Cardoza y Aragón menciona que Ubico se halla a la altura de Estrada Cabrera, describiendo a este último como uno de los déspotas más siniestros."
+            },
+            {
+                question: "¿En qué fecha asumió la presidencia Jorge Ubico, antes de lo señalado por la Constitución?",
+                options: [
+                    "11 de febrero de 1931",
+                    "20 de octubre de 1944",
+                    "18 de septiembre de 1934",
+                    "1 de julio de 1944"
+                ],
+                correct: 0,
+                explanation: "El texto indica claramente que Ubico asumió la presidencia el 11 de febrero de 1931."
+            },
+            {
+                question: "¿Qué instrumento creó el régimen de Ubico para forzar a los campesinos a trabajar en carreteras?",
+                options: [
+                    "El impuesto de caminos",
+                    "La libreta de jornaleros",
+                    "El boleto de vialidad",
+                    "La ley contra la vagancia"
+                ],
+                correct: 2,
+                explanation: "Creó la obligación esclavista del trabajo en carreteras con el llamado 'boleto de vialidad'."
+            },
+            {
+                question: "Según el texto, ¿qué política norteamericana implementada por Roosevelt repudió a la brutal doctrina Monroe?",
+                options: [
+                    "El Destino Manifiesto",
+                    "La Alianza para el Progreso",
+                    "La Guerra Fría",
+                    "La Buena Vecindad"
+                ],
+                correct: 3,
+                explanation: "Cardoza señala que con Roosevelt nació la 'Buena Vecindad', la cual fue un alivio y repudió la doctrina Monroe."
+            },
+            {
+                question: "¿Hacia quiénes sentía Jorge Ubico una 'simpatía irrefrenable' en el contexto internacional?",
+                options: [
+                    "Hacia Hitler y Mussolini",
+                    "Hacia Roosevelt y Churchill",
+                    "Hacia Stalin y Lenin",
+                    "Hacia los líderes republicanos españoles"
+                ],
+                correct: 0,
+                explanation: "El dictador Ubico fue de los primeros en reconocer a Franco y su simpatía por Hitler y Mussolini era irrefrenable."
+            },
+            {
+                question: "¿Qué producto, sembrado en tiempos de Justo Rufino Barrios, hacía falta a los norteamericanos para la guerra en el Pacífico?",
+                options: [
+                    "Café",
+                    "Banano",
+                    "Quinina",
+                    "Caña de azúcar"
+                ],
+                correct: 2,
+                explanation: "La quinina sembrada por Barrios era necesaria para los EE.UU., a lo que Ubico se opuso inicialmente."
+            },
+            {
+                question: "¿En qué región de Guatemala se establecieron fuertemente los alemanes, adueñándose de tierras y mezclándose con la población?",
+                options: [
+                    "En Escuintla y la Costa Sur",
+                    "En las Verapaces",
+                    "En Quetzaltenango",
+                    "En el Oriente del país"
+                ],
+                correct: 1,
+                explanation: "Los alemanes se mezclaron mucho con los indígenas kekchís en las Verapaces, estableciendo feudos enormes."
+            },
+            {
+                question: "¿Cómo se llamaba el tratado que autorizaba a los hijos de alemanes nacidos en Guatemala a disponer de doble ciudadanía?",
+                options: [
+                    "Tratado Clayton-Bulwer",
+                    "Tratado de Paz y Amistad",
+                    "Tratado Montúfar-Von Bergen",
+                    "Tratado de Versalles"
+                ],
+                correct: 2,
+                explanation: "El tratado Montúfar-Von Bergen daba doble ciudadanía a los hijos de alemanes."
+            },
+            {
+                question: "¿A quién se vio obligado a entregar el mando Jorge Ubico tras las memorables jornadas populares de protesta?",
+                options: [
+                    "A Juan José Arévalo",
+                    "A Jacobo Árbenz Guzmán",
+                    "A un triunvirato revolucionario",
+                    "Al general Ponce Vaides"
+                ],
+                correct: 3,
+                explanation: "Ubico entregó el mando a Federico Ponce Vaides, quien siguió gobernando con torpeza y ferocidad."
+            },
+            {
+                question: "¿En qué otro país centroamericano había estallado una revolución contra el presidente Maximiliano Hernández Martínez en abril de 1944?",
+                options: [
+                    "Honduras",
+                    "El Salvador",
+                    "Nicaragua",
+                    "Costa Rica"
+                ],
+                correct: 1,
+                explanation: "El general Hernández Martínez gobernaba y había provocado masacres en El Salvador antes de ser derrocado en 1944."
+            }
+        ];
+
+        // Variables de estado
+        let currentQuestion = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        // Elementos del DOM
+        const screens = {
+            start: document.getElementById('start-screen'),
+            quiz: document.getElementById('quiz-screen'),
+            results: document.getElementById('results-screen')
+        };
+        
+        const ui = {
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            nextBtn: document.getElementById('next-btn'),
+            progressBar: document.getElementById('progress-bar'),
+            currentQNum: document.getElementById('current-q-num'),
+            totalQNum: document.getElementById('total-q-num'),
+            scoreDisplay: document.getElementById('score-display'),
+            finalScore: document.getElementById('final-score'),
+            resultIcon: document.getElementById('result-icon'),
+            resultMessage: document.getElementById('result-message')
+        };
+
+        const modal = {
+            overlay: document.getElementById('custom-modal'),
+            content: document.getElementById('modal-content'),
+            title: document.getElementById('modal-title'),
+            body: document.getElementById('modal-body')
+        };
+
+        // Funciones de control de pantalla
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => {
+                screen.classList.add('hidden-view');
+            });
+            screens[screenName].classList.remove('hidden-view');
+        }
+
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            ui.totalQNum.textContent = quizData.length;
+            updateScore();
+            loadQuestion();
+            showScreen('quiz');
+        }
+
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            hasAnswered = false;
+            
+            // Actualizar UI
+            ui.currentQNum.textContent = currentQuestion + 1;
+            ui.questionText.textContent = q.question;
+            ui.progressBar.style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+            ui.nextBtn.disabled = true;
+            
+            // Limpiar opciones anteriores
+            ui.optionsContainer.innerHTML = '';
+            
+            // Crear nuevos botones de opción
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-white hover:bg-gray-50 focus:outline-none flex items-center justify-between group';
+                
+                // Estructura interna del botón (Letra + Texto)
+                const letter = String.fromCharCode(65 + index); // A, B, C, D
+                btn.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="flex-shrink-0 w-8 h-8 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center font-bold font-serif group-hover:bg-historic-accent group-hover:text-white transition-colors">${letter}</span>
+                        <span class="font-medium text-gray-700 text-sm md:text-base">${option}</span>
+                    </div>
+                    <i class="ph ph-check-circle text-2xl opacity-0 transition-opacity status-icon"></i>
+                `;
+                
+                btn.onclick = () => selectAnswer(index, btn);
+                ui.optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIndex, selectedBtn) {
+            if (hasAnswered) return; // Prevenir múltiples selecciones
+            
+            hasAnswered = true;
+            const q = quizData[currentQuestion];
+            const isCorrect = selectedIndex === q.correct;
+            
+            const allBtns = ui.optionsContainer.querySelectorAll('.option-btn');
+            
+            // Deshabilitar todos los botones
+            allBtns.forEach((btn, index) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-gray-50', 'group');
+                
+                const icon = btn.querySelector('.status-icon');
+                const letterBadge = btn.querySelector('span.flex-shrink-0');
+                
+                if (index === q.correct) {
+                    btn.classList.add('correct');
+                    icon.classList.remove('opacity-0', 'ph-check-circle');
+                    icon.classList.add('opacity-100', 'ph-check-circle', 'text-green-600');
+                    letterBadge.classList.add('bg-green-600', 'text-white');
+                } else if (index === selectedIndex && !isCorrect) {
+                    btn.classList.add('incorrect');
+                    btn.classList.add('animate-bounce-slight');
+                    icon.classList.remove('opacity-0', 'ph-check-circle');
+                    icon.classList.add('opacity-100', 'ph-x-circle', 'text-red-600');
+                    letterBadge.classList.add('bg-red-600', 'text-white');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                updateScore();
+            }
+
+            ui.nextBtn.disabled = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function updateScore() {
+            ui.scoreDisplay.textContent = score;
+        }
+
+        function finishQuiz() {
+            ui.progressBar.style.width = '100%';
+            ui.finalScore.textContent = score;
+            
+            let message = '';
+            let iconHtml = '';
+            
+            // Lógica de calificación
+            if (score === 10) {
+                message = "¡Impecable! Conoces la historia guatemalteca a la perfección.";
+                iconHtml = '<i class="ph ph-trophy text-yellow-500"></i>';
+                ui.resultIcon.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 text-5xl bg-yellow-100 shadow-inner';
+            } else if (score >= 7) {
+                message = "¡Buen trabajo! Tienes una base sólida sobre la Revolución.";
+                iconHtml = '<i class="ph ph-medal text-blue-500"></i>';
+                ui.resultIcon.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 text-5xl bg-blue-100 shadow-inner';
+            } else if (score >= 4) {
+                message = "Conocimientos básicos. Te sugerimos repasar la lectura.";
+                iconHtml = '<i class="ph ph-books text-orange-500"></i>';
+                ui.resultIcon.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 text-5xl bg-orange-100 shadow-inner';
+            } else {
+                message = "Hay mucho por descubrir aún sobre este periodo histórico.";
+                iconHtml = '<i class="ph ph-book-open text-gray-500"></i>';
+                ui.resultIcon.className = 'inline-flex items-center justify-center w-20 h-20 rounded-full mb-6 text-5xl bg-gray-200 shadow-inner';
+            }
+            
+            ui.resultMessage.textContent = message;
+            ui.resultIcon.innerHTML = iconHtml;
+            
+            setTimeout(() => {
+                showScreen('results');
+            }, 300);
+        }
+
+        function resetQuiz() {
+            showScreen('start');
+        }
+
+        // Funciones del Modal (Reemplazo de Alert)
+        function showMessage(title, text) {
+            modal.title.textContent = title;
+            modal.body.textContent = text;
+            modal.overlay.classList.remove('hidden-view');
+            // Pequeño timeout para la animación
+            setTimeout(() => {
+                modal.content.classList.remove('scale-95');
+                modal.content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modal.content.classList.remove('scale-100');
+            modal.content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.overlay.classList.add('hidden-view');
+            }, 200); // Esperar que termine la transición
+        }
+
+        function showHelp() {
+            showMessage(
+                "Ayuda Histórica", 
+                "Este cuestionario evalúa tu comprensión del texto de Luis Cardoza y Aragón. Lee cuidadosamente las opciones. Recuerda los detalles sobre las dictaduras de Ubico, la injerencia extranjera y los primeros pasos hacia la Revolución de Octubre."
+            );
+        }
+
+        // Prevenir cierre de modal al hacer clic dentro del contenido
+        modal.content.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+        
+        // Cerrar modal al hacer clic afuera
+        modal.overlay.addEventListener('click', closeModal);
+
+    </script>
+</body>
+</html>
